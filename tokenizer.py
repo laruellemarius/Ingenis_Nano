@@ -4,9 +4,8 @@ class Tokenizer:
             "abcdefghijklmnopqrstuvwxyz"
             "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
             "0123456789"
-            ",.!?-_():;'\"&=+ "
+            ",.!?-_():;'\"&=+ \n"
         )
-
         self.special_tokens = [
             "<UNK>",
             "<PAD>",
