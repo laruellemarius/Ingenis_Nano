@@ -11,7 +11,9 @@ class IngenisModel(nn.Module):
         vocabulary_size,
         embedding_dimension,
         hidden_dimension,
-        context_length
+        context_length,
+        num_layers=3,
+        dropout=0.2
     ):
         super().__init__()
 
@@ -21,11 +23,18 @@ class IngenisModel(nn.Module):
             context_length
         )
 
-        self.transformer = TransformerBlock(
-            embedding_dimension,
-            hidden_dimension,
-            context_length
-        )
+        self.embed_dropout = nn.Dropout(dropout)
+
+        self.blocks = nn.ModuleList([
+            TransformerBlock(
+                embedding_dimension,
+                hidden_dimension,
+                context_length
+            )
+            for _ in range(num_layers)
+        ])
+
+        self.block_dropout = nn.Dropout(dropout)
 
         self.output = OutputLayer(
             embedding_dimension,
@@ -34,7 +43,12 @@ class IngenisModel(nn.Module):
 
     def forward(self, tokens):
         x = self.embedding(tokens)
-        x = self.transformer(x)
+        x = self.embed_dropout(x)
+
+        for block in self.blocks:
+            x = block(x)
+
+        x = self.block_dropout(x)
         x = self.output(x)
 
         return x

@@ -1,5 +1,6 @@
+
 from pathlib import Path
-from tokenizer import Tokenizer
+
 import torch
 
 
@@ -12,23 +13,26 @@ def load_corpus():
     return text.replace("\r\n", "\n")
 
 
-def encode_corpus():
-    tokenizer = Tokenizer()
+def encode_corpus(tokenizer):
     text = load_corpus()
-
     tokens = tokenizer.encode(text)
 
     return torch.tensor(tokens, dtype=torch.long)
 
-def create_sequences(tokens, sequence_length):
+
+def create_sequences(tokens, sequence_length, stride=None):
+    if stride is None:
+        stride = sequence_length
+
     inputs = []
     targets = []
 
-    for i in range(len(tokens) - sequence_length):
+    for i in range(0, len(tokens) - sequence_length, stride):
         inputs.append(tokens[i:i + sequence_length])
         targets.append(tokens[i + 1:i + sequence_length + 1])
 
     return torch.stack(inputs), torch.stack(targets)
+
 
 def create_batches(inputs, targets, batch_size):
     batches = []

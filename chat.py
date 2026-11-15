@@ -4,7 +4,7 @@ from generation import load_model, generate_text
 
 def main():
     print("================================")
-    print("       SysCall Ingenis 0.1")
+    print("       SysCall Ingenis 0.3")
     print("================================")
     print("Type 'exit' to quit.\n")
 
@@ -28,10 +28,14 @@ def main():
                 max_new_tokens=100
             )
 
-            # Remove the original prompt from the displayed continuation
-            continuation = response[len(prompt):]
+            # Decode only the newly generated tokens.
+            prompt_tokens = tokenizer.encode(prompt)
+            response_tokens = tokenizer.encode(response)
 
-            print(f"Ingenis: {continuation}\n")
+            continuation_tokens = response_tokens[len(prompt_tokens):]
+            continuation = tokenizer.decode(continuation_tokens)
+
+            print(f"Ingenis: {continuation.strip()}\n")
 
         except ValueError as error:
             print(f"Error: {error}\n")

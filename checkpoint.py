@@ -6,11 +6,11 @@ from pathlib import Path
 CHECKPOINT_DIRECTORY = Path(__file__).parent / "checkpoints"
 
 CHECKPOINT_PATH = (
-    CHECKPOINT_DIRECTORY / "ingenis_0.1_training_state.pth"
+    CHECKPOINT_DIRECTORY / "ingenis_0.3_training_state.pth"
 )
 
 BEST_CHECKPOINT_PATH = (
-    CHECKPOINT_DIRECTORY / "ingenis_0.1_best.pth"
+    CHECKPOINT_DIRECTORY / "ingenis_0.3_best.pth"
 )
 
 

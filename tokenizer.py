@@ -1,48 +1,63 @@
+
+from pathlib import Path
+
+from tokenizers import Tokenizer as BPETokenizer
+from tokenizers.models import BPE
+from tokenizers.trainers import BpeTrainer
+from tokenizers.pre_tokenizers import ByteLevel
+from tokenizers.decoders import ByteLevel as ByteLevelDecoder
+
+
 class Tokenizer:
-    def __init__(self):
-        self.characters = (
-            "abcdefghijklmnopqrstuvwxyz"
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-            "0123456789"
-            ",.!?-_():;'\"&=+ \n"
-        )
+    def __init__(self, vocab_size=8000):
+        self.vocab_size = vocab_size
         self.special_tokens = [
-            "<UNK>",
-            "<PAD>",
-            "<BOS>",
-            "<EOS>"
+            "<|unk|>",
+            "<|user|>",
+            "<|assistant|>",
+            "<|end|>",
         ]
 
-        self.vocabulary = self.special_tokens + list(self.characters)
+        self.tokenizer = BPETokenizer(
+            BPE(unk_token="<|unk|>")
+        )
 
-        self.char_to_id = {
-            char: index
-            for index, char in enumerate(self.vocabulary)
-        }
+        self.tokenizer.pre_tokenizer = ByteLevel()
+        self.tokenizer.decoder = ByteLevelDecoder()
 
-        self.id_to_char = {
-            index: char
-            for char, index in self.char_to_id.items()
-        }
+    def train(self, corpus_path):
+        trainer = BpeTrainer(
+            vocab_size=self.vocab_size,
+            special_tokens=self.special_tokens,
+            initial_alphabet=ByteLevel.alphabet(),
+        )
+
+        self.tokenizer.train(
+            files=[str(corpus_path)],
+            trainer=trainer,
+        )
 
     def encode(self, text):
-        tokens = []
+        return self.tokenizer.encode(text).ids
 
-        for char in text:
-            if char not in self.char_to_id:
-                raise ValueError(
-                    "Ingenis 0.1 does not support these characters yet."
-                )
+    def decode(self, token_ids):
+        return self.tokenizer.decode(token_ids)
 
-            tokens.append(self.char_to_id[char])
+    def save(self, path):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        self.tokenizer.save(str(path))
 
-        return tokens
+    def load(self, path):
+        self.tokenizer = BPETokenizer.from_file(str(path))
 
-    def decode(self, tokens):
-        text = ""
+    def get_vocab_size(self):
+        return self.tokenizer.get_vocab_size()
 
-        for token_id in tokens:
-            char = self.id_to_char[token_id]
-            text += char
 
-        return text
+if __name__ == "__main__":
+    tokenizer = Tokenizer(vocab_size=8000)
+
+    tokenizer.train("data/corpus.txt")
+    tokenizer.save("tokenizer/ingenis_bpe.json")
+
+    print("Vocabulary size:", tokenizer.get_vocab_size())
